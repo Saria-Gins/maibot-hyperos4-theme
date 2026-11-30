@@ -1271,3 +1271,204 @@ html[data-hyperos4="on"] button[class*="bg-primary/"][class~="border-primary"] s
   color: hsl(var(--color-primary)) !important;
   stroke: currentColor !important;
 }
+
+/* ===== 市场徽标与胶囊贴合（6.6.9） ===== */
+
+/* 兼容模式：强调色 */
+html[data-hyperos4="on"] [data-hyperos4-badge="compat"] {
+  background-color: hsl(var(--color-primary) / 0.14) !important;
+  color: hsl(var(--color-primary)) !important;
+  border-color: hsl(var(--color-primary) / 0.35) !important;
+}
+
+/* 不兼容：保持红色语义色，只做一点提亮 */
+html[data-hyperos4="on"] [data-hyperos4-badge="incompat"] {
+  color: hsl(var(--color-destructive)) !important;
+  border-color: hsl(var(--color-destructive) / 0.4) !important;
+}
+
+/* 分段控件选中胶囊：去掉外圈，只留很轻的投影 */
+html[data-hyperos4="on"] [role="tablist"] [role="tab"][data-state="active"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 分段控件自带一层滑动指示器，会和白色胶囊叠出多余的一圈，这里让它透明 */
+html[data-hyperos4="on"] [role="tablist"] > span.pointer-events-none,
+html[data-hyperos4="on"] [role="tablist"] > span[aria-hidden="true"] {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+
+
+/* ===== HyperOS 动效系统（6.6.9） ===== */
+
+html[data-hyperos4="on"] {
+  /* 动效令牌：HyperOS 的进快出更快，回弹轻微 */
+  --hyperos4-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --hyperos4-ease-enter: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --hyperos4-ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --hyperos4-dur-fast: 120ms;
+  --hyperos4-dur-base: 200ms;
+  --hyperos4-dur-slow: 320ms;
+}
+
+/* —— 页面过渡：主内容上浮 —— */
+html[data-hyperos4="on"] main[data-hyperos4-enter] {
+  animation: hyperos4-page-in var(--hyperos4-dur-slow) var(--hyperos4-ease-enter) both;
+}
+
+@keyframes hyperos4-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* —— 首屏卡片错峰入场 —— */
+html[data-hyperos4="on"] main[data-hyperos4-enter] [data-hyperos4-stagger] {
+  animation: hyperos4-rise var(--hyperos4-dur-base) var(--hyperos4-ease-enter) both;
+}
+
+@keyframes hyperos4-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* —— 标签面板切换 —— */
+html[data-hyperos4="on"] [role="tabpanel"][data-hyperos4-panel] {
+  animation: hyperos4-panel-in var(--hyperos4-dur-base) var(--hyperos4-ease-enter) both;
+}
+
+@keyframes hyperos4-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* —— 弹层：中心轻微放大 + 淡入 —— */
+html[data-hyperos4="on"] [role="dialog"][data-state="open"],
+html[data-hyperos4="on"] [data-hyperos4-sheet][data-state="open"] {
+  animation: hyperos4-dialog-in var(--hyperos4-dur-base) var(--hyperos4-ease-spring) both;
+}
+
+@keyframes hyperos4-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* —— 菜单 / 气泡：从锚点方向弹出 —— */
+html[data-hyperos4="on"] [role="menu"],
+html[data-hyperos4="on"] [role="listbox"],
+html[data-hyperos4="on"] [data-radix-popper-content-wrapper] > div {
+  animation: hyperos4-pop-in var(--hyperos4-dur-fast) var(--hyperos4-ease-enter) both;
+}
+
+@keyframes hyperos4-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, -2px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* —— 卡片：悬浮上浮 —— */
+html[data-hyperos4="on"] main [class~="bg-card"][class~="border"] {
+  transition: transform var(--hyperos4-dur-fast) var(--hyperos4-ease-enter),
+    box-shadow var(--hyperos4-dur-fast) var(--hyperos4-ease-enter),
+    border-color var(--hyperos4-dur-fast) linear;
+}
+
+html[data-hyperos4="on"] main [class~="bg-card"][class~="border"]:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+/* —— 按钮 / dock：按下微缩 —— */
+html[data-hyperos4="on"] [data-dashboard-button],
+html[data-hyperos4="on"] [data-hyperos4-dock] a,
+html[data-hyperos4="on"] [data-hyperos4-dock] button {
+  transition: transform 140ms var(--hyperos4-ease-standard),
+    background-color 140ms linear,
+    color 140ms linear;
+}
+
+html[data-hyperos4="on"] [data-dashboard-button]:active,
+html[data-hyperos4="on"] [data-hyperos4-dock] a:active,
+html[data-hyperos4="on"] [data-hyperos4-dock] button:active {
+  transform: scale(0.96);
+}
+
+/* —— 分段控件胶囊：切换回弹 —— */
+html[data-hyperos4="on"] [role="tablist"] [role="tab"][data-state="active"] {
+  animation: hyperos4-pill-in var(--hyperos4-dur-base) var(--hyperos4-ease-spring) both;
+}
+
+@keyframes hyperos4-pill-in {
+  from {
+    transform: scale(0.94);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* —— 列表行：悬停底色过渡 —— */
+html[data-hyperos4="on"] main [class~="cursor-pointer"] {
+  transition: background-color 140ms linear, transform 140ms var(--hyperos4-ease-standard);
+}
+
+/* —— 开关：滑块过渡 —— */
+html[data-hyperos4="on"] [role="switch"] > span {
+  transition: transform var(--hyperos4-dur-base) var(--hyperos4-ease-spring);
+}
+
+/* —— 滚动条与输入：焦点过渡 —— */
+html[data-hyperos4="on"] input,
+html[data-hyperos4="on"] textarea,
+html[data-hyperos4="on"] select {
+  transition: box-shadow var(--hyperos4-dur-fast) var(--hyperos4-ease-standard),
+    border-color var(--hyperos4-dur-fast) linear;
+}
+
+/* —— 减少动态效果 —— */
+@media (prefers-reduced-motion: reduce) {
+  html[data-hyperos4="on"] main[data-hyperos4-enter],
+  html[data-hyperos4="on"] main[data-hyperos4-enter] [data-hyperos4-stagger],
+  html[data-hyperos4="on"] [role="tabpanel"][data-hyperos4-panel],
+  html[data-hyperos4="on"] [role="dialog"],
+  html[data-hyperos4="on"] [role="menu"],
+  html[data-hyperos4="on"] [role="listbox"],
+  html[data-hyperos4="on"] [role="tablist"] [role="tab"][data-state="active"] {
+    animation: none !important;
+  }
+  html[data-hyperos4="on"] main [class~="bg-card"][class~="border"]:hover {
+    transform: none !important;
+  }
+}
