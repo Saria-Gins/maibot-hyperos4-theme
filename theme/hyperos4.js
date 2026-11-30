@@ -590,10 +590,14 @@
     if (routeChanged || now - lastPagerAt > 1200) {
       lastPagerAt = now
       markPager()
+      markMarketBadges()
+      watchTabPanels()
     markOverlays()
       markOverlays()
       buildNumberPager()
     }
+    watchTabPanels()
+    markMarketBadges()
     if (routeChanged || now - lastNormalizeAt > 2500) {
       lastNormalizeAt = now
       idleRun(normalizeType)
@@ -996,6 +1000,119 @@
   }
 
   var pending = null
+  /* ===== HyperOS 动效：路由切换、首屏错峰、标签面板 ===== */
+  var lastRoutePath = location.pathname
+  var STAGGER_MAX_NODES = 3000
+  var STAGGER_MAX_CHILDREN = 8
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }
+
+  function clearStagger(main) {
+    var marked = main.querySelectorAll('[data-hyperos4-stagger]')
+    for (var i = 0; i < marked.length; i++) {
+      marked[i].removeAttribute('data-hyperos4-stagger')
+      marked[i].style.animationDelay = ''
+    }
+  }
+
+  function applyStagger(main) {
+    if (document.getElementsByTagName('*').length > STAGGER_MAX_NODES) return
+    var host = null
+    var blocks = main.querySelectorAll('div')
+    for (var b = 0; b < blocks.length; b++) {
+      if (blocks[b].children.length >= 2) {
+        host = blocks[b]
+        break
+      }
+    }
+    if (!host) host = main
+    var kids = host.children
+    var limit = Math.min(kids.length, STAGGER_MAX_CHILDREN)
+    for (var i = 0; i < limit; i++) {
+      var el = kids[i]
+      if (el.nodeType !== 1) continue
+      el.setAttribute('data-hyperos4-stagger', '')
+      el.style.animationDelay = 30 + i * 26 + 'ms'
+    }
+  }
+
+  function animateRouteEnter() {
+    if (location.pathname === lastRoutePath) return
+    lastRoutePath = location.pathname
+    if (prefersReducedMotion()) return
+    var main = document.querySelector('main')
+    if (!main) return
+    clearStagger(main)
+    main.setAttribute('data-hyperos4-enter', '')
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        applyStagger(main)
+      })
+    })
+    window.setTimeout(function () {
+      applyStagger(main)
+    }, 90)
+    window.setTimeout(function () {
+      main.removeAttribute('data-hyperos4-enter')
+      clearStagger(main)
+    }, 420)
+    burstMarkBadges()
+  }
+
+  /* 卡片是分批渲染的，短时间内连扫几次，让徽标几乎立刻变色 */
+  function burstMarkBadges() {
+    var delays = [0, 60, 140, 260, 420, 700]
+    for (var i = 0; i < delays.length; i++) {
+      window.setTimeout(markMarketBadges, delays[i])
+    }
+  }
+
+  function animateTabPanel(node) {
+    if (!node || prefersReducedMotion()) return
+    node.setAttribute('data-hyperos4-panel', '')
+    window.setTimeout(function () {
+      node.removeAttribute('data-hyperos4-panel')
+    }, 260)
+  }
+
+  function watchTabPanels() {
+    if (!active()) return
+    var panels = document.querySelectorAll('[role="tabpanel"]')
+    for (var i = 0; i < panels.length; i++) {
+      var panel = panels[i]
+      var state = panel.getAttribute('data-state') || ''
+      if (state === panel.getAttribute('data-hyperos4-state')) continue
+      panel.setAttribute('data-hyperos4-state', state)
+      if (state === 'active') animateTabPanel(panel)
+    }
+  }
+
+  /* 市场卡片徽标：给「兼容模式」打标记，交给 CSS 用强调色 */
+  function markMarketBadges() {
+    if (!active()) return
+    if (location.pathname.indexOf('/plugins') !== 0) return
+
+    /* 只扫卡片左上角那条徽标区域，两万节点的页面上也不卡 */
+    var hosts = document.querySelectorAll('[class*="left-4"][class*="top-0"]')
+    for (var i = 0; i < hosts.length; i++) {
+      var chips = hosts[i].querySelectorAll('span, div')
+      for (var j = 0; j < chips.length; j++) {
+        var chip = chips[j]
+        if (chip.children.length !== 0) continue
+        var text = (chip.textContent || '').trim()
+        if (text !== '兼容模式' && text !== '不兼容' && text !== '不兼容模式') continue
+        var box = String(chip.className || '').indexOf('rounded') !== -1 ? chip : chip.parentElement
+        if (!box || String(box.className || '').indexOf('rounded') === -1) continue
+        var wanted = text === '兼容模式' ? 'compat' : 'incompat'
+        if (box.getAttribute('data-hyperos4-badge') !== wanted) {
+          box.setAttribute('data-hyperos4-badge', wanted)
+        }
+      }
+    }
+  }
+
   function schedule() {
     if (pending) return
     pending = setTimeout(function () {
@@ -1028,6 +1145,8 @@
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true })
     window.addEventListener('hashchange', schedule)
     window.addEventListener('popstate', schedule)
+    window.addEventListener('popstate', animateRouteEnter)
+    burstMarkBadges()
     document.addEventListener('click', schedule, true)
   }
 
