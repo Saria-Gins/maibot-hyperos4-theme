@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.6.10 — 适配 MaiBot 1.4.11 / Dashboard 1.10.11
+
+### 适配
+
+- 对齐 Dashboard 1.10.11 重构后的侧栏结构：`data-hyperos4-dock` 改为在 `ObservationSettingsKeys` 组件内取主题 hooks，修复 `hyperosBar is not defined`
+- 折叠列表样式改用上游新属性 `[data-conversation-scroll-list="true"]`，折叠头像列恢复主题样式
+- 内置 dashboard 构建更新为 `hyperos4-dashboard-1.10.11.zip`
+
+### 兼容
+
+- 向上兼容 1.4.11，继续支持 1.4.4 ~ 1.4.99
+
 ## 6.6.9 — 全站动效、徽标强调色与贴合修正
 
 ### 新增
