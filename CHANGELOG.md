@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.6.11 — 适配 MaiBot 1.5.1 / Dashboard 1.10.13
+
+### 适配
+
+- 对齐 Dashboard 1.10.13 的侧栏菜单组件，重打 `data-hyperos4-dock` 标记与本地主题 hooks
+- 折叠头像列继续使用上游 `[data-conversation-scroll-list="true"]` 结构
+- 内置 dashboard 构建更新为 `hyperos4-dashboard-1.10.13.zip`
+
+### 说明
+
+- 本版仅涉及适配与构建更新，主题视觉与动效与 6.6.10 一致
+
 ## 6.6.10 — 适配 MaiBot 1.4.11 / Dashboard 1.10.11
 
 ### 适配
