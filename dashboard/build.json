@@ -1,8 +1,8 @@
 {
-  "dashboard_version": "1.10.11",
-  "zip": "hyperos4-dashboard-1.10.11.zip",
-  "sha256": "6298a2c6226e999eaf2918d293f445562bd10c9aafc0817003998ebc863f6d7e",
-  "files": 347,
-  "bytes": 3465887,
-  "built_at": "2026-12-19T16:47:48+00:00"
+  "dashboard_version": "1.10.13",
+  "zip": "hyperos4-dashboard-1.10.13.zip",
+  "sha256": "a29b95c0ce7c788a00a1d80ed0226f500718a5a5f47132ee6d29d41136f4e007",
+  "files": 345,
+  "bytes": 3491157,
+  "built_at": "2027-01-01T08:59:57+00:00"
 }
